@@ -6,7 +6,7 @@ utan också *varför*.
 ## Förkunskaper
 
 - Grundläggande Java: klasser, metoder, loopar och listor
-- Intellij med ett Maven-projekt
+- IntelliJ med ett Maven-projekt
 
 ## Steg 1: Ett fönster med en svart spelplan
 
@@ -19,10 +19,10 @@ Ett spel i Swing består av två olika delar:
 
 Vi skapar en egen klass, `GamePanel`, som ärver från `JPanel`. Där ska allt som har med spelet att göra ligga.
 
-## GamePanel
+### GamePanel
 
 ```java
-import java.swing.*;
+import javax.swing.*;
 import java.awt.*;
 
 public class GamePanel extends JPanel {
@@ -47,9 +47,10 @@ public class GamePanel extends JPanel {
 > **Varför ett rutnät?** I Snake rör sig ormen inte fritt pixel för pixel, utan en ruta i taget.
 > Därför tänker vi i rutor (kolumn och rad) och räknar bara om till pixlar när vi ritar.
 
-## Main
+### Main
 
 ```java
+import javax.swing.*;
 
 public class Main {
     public static void main(String[] args) {
@@ -69,10 +70,10 @@ public class Main {
 | `new JFrame("Snake")`                     | Skapar fönstret med titeln "Snake"                                                     |
 | `frame.add(new GamePanel());`             | Lägger vår spelplan i fönstret                                                         |
 | `frame.pack()`                            | Gör fönstret exakt så stort som spelplanen vill vara (500 × 500)                       |
-| `setDefaultCloseOperation(EXIT_ON_CLOSE)` | Programmet avslutas när man stänger fönstret. Annars forrsätter det köra i bakgrunden! |
+| `setDefaultCloseOperation(EXIT_ON_CLOSE)` | Programmet avslutas när man stänger fönstret. Annars fortsätter det köra i bakgrunden! |
 | `setResizable(false)`                     | Spelaren kan inte ändra storlek på fönstret                                            |
 | `setLocationRelativeTo(null)`             | Centrerar fönstret på skärmen                                                          |
-| `setVisible(true)`                        | Visar fönstret. Ett fönster är osynlig tills man säger till                            |
+| `setVisible(true)`                        | Visar fönstret. Ett fönster är osynligt tills man säger till                           |
 
 ### Resultat
 
@@ -100,7 +101,6 @@ Kolumn 10, rad 10 är ungefär mitten av en 20 × 20-plan.
 ### Rita huvudet
 
 ```java
-import java.awt.*;
 
 @Override
 protected void paintComponent(Graphics g) {
@@ -115,20 +115,20 @@ protected void paintComponent(Graphics g) {
 - **`Graphics g`** - "penseln" som Swing ger för att rita med.
 - **`super.paintComponent(g)`** - låter JPanel rensa planen och ritar den svarta bakgrunden först. Utan den blir gamla
   ritningar kvar på skärmen.
-- **`g.setColor(Color.GREEN)`** - väjer färg.
+- **`g.setColor(Color.GREEN)`** - väljer färg.
 - **`g.fillRect(x, y, bredd, höjd)`** - Ritar en fylld rektangel. Rutnätets position räknas om till pixlar: kolumn 10 ×
   25 = 250 pixlar från vänster.
 
 ### Koordinatsystemet
 
-I swing är **(0, 0) det övre vänstra hörnet**. x växer åt höger och y växer **nedåt**.
+I Swing är **(0, 0) det övre vänstra hörnet**. x växer åt höger och y växer **nedåt**.
 
 > **Se upp för off-by-one!** 20 rutor numreras från 0 till 19, precis som index i en array.
-> Det nedre högra hörnet är alltsp (19, 19). Med (20, 20) hamnar rutan utanför planen.
+> Det nedre högra hörnet är alltså (19, 19). Med (20, 20) hamnar rutan utanför planen.
 
 ### Resultat
 
-En grön ruta mitt på den spelplanen.
+En grön ruta mitt på den svarta spelplanen.
 
 ![Steg 2](bilder/steg2.png)
 
@@ -146,12 +146,12 @@ millisekund.
 public class GamePanel extends JPanel implements ActionListener {
 ```
 
-`implements ActionListner` är ett **löfte** om att klassen har metoden `actionPerformed`. Timern anropar den metoden
+`implements ActionListener` är ett **löfte** om att klassen har metoden `actionPerformed`. Timern anropar den metoden
 varje gång den "ringer". Lägg till `import java.awt.event.*;` överst.
 
 ### Skapa och starta timern
 
-Ett fält bland de andra fälten;
+Ett fält bland de andra fälten:
 
 ```java
 private Timer timer;
@@ -160,12 +160,8 @@ private Timer timer;
 Och sist i konstruktorn:
 
 ```java
-timer =new
-
-Timer(150,this);
-timer.
-
-start();
+timer = new Timer(150, this);
+timer.start();
 ```
 
 - `150` - Timern ringer var 150:e millisekund, ungefär 6-7 gånger per sekund.
@@ -176,7 +172,6 @@ start();
 ### Det som händer varje tick
 
 ```java
-
 @Override
 public void actionPerformed(ActionEvent e) {
     headX++;
@@ -216,8 +211,8 @@ private int dirY = 0;
 I `actionPerformed`, byt ut `headX++` mot:
 
 ```java
-headX +=dirX;
-headY +=dirY;
+headX += dirX;
+headY += dirY;
 ```
 
 ### Lyssna på tangentbordet
@@ -225,13 +220,11 @@ headY +=dirY;
 I konstruktorn, före timern:
 
 ```java
-import java.awt.event.KeyAdapter;
-
 setFocusable(true);
 
 addKeyListener(new KeyAdapter() {
     @Override
-    public void keyPressed (KeyEvent e){
+    public void keyPressed(KeyEvent e) {
         if (e.getKeyCode() == KeyEvent.VK_RIGHT) {
             dirX = 1;
             dirY = 0;
