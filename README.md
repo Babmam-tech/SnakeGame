@@ -308,7 +308,7 @@ snake.add(new Point(8, 10)); // svans
 
 **Index 0 är alltid huvudet.** Ormen åker åt höger, så kroppen ligger till vänster om huvudet.
 
-## Flytta ormen
+### Flytta ormen
 
 Byt ut innehållet i `actionPerformed`:
 
@@ -342,7 +342,7 @@ for (Point p : snake) {
 
 g.setColor(Color.YELLOW);
 Point head = snake.get(0);
-g.fillRect(head.x * CELL_SIZE, p.y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+g.fillRect(head.x * CELL_SIZE, head.y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
 ```
 
 - Loopen ritar **varje** del av ormen i grönt.
@@ -357,7 +357,7 @@ En orm med gult huvud och grön kropp som följer exakt den väg som huvudet tar
 
 ![Steg 5](bilder/steg5.gif)
 
-### Steg 6: Mat
+## Steg 6: Mat
 
 Maten är precis som huvudet: en position i rutnätet som ritas i en egen färg.
 
@@ -397,7 +397,7 @@ g.setColor(Color.RED);
 g.fillRect(food.x * CELL_SIZE, food.y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
 ```
 
-Maten ritas före ormen, så att man hamnar ovanpå när ormen åker över maten.
+Maten ritas före ormen, så att ormen hamnar ovanpå när man åker över maten.
 
 ## Steg 7: Äta och växa
 
@@ -485,7 +485,7 @@ Importera `java.awt.Font` (ingår redan om du har `java.awt.*`).
 ### Fält för poäng
 
 ```java
-private int score = 0f;
+private int score = 0;
 ```
 
 ### Öka poängen när ormen äter
@@ -543,6 +543,6 @@ else if (e.getKeyCode() == KeyEvent.VK_DOWN && dirY != -1) { dirX = 0; dirY = 1;
 
 > ⚠️Upp/ner ska kolla `dirY`, inte `dirX`! Y-led avgör om man åker upp eller ner
 
-## Färdig spel 🎉
+## Färdigt spel 🎉
 
-![Färdig spel](bilder/snake.gif)
+![Färdigt spel](bilder/snake.gif)
