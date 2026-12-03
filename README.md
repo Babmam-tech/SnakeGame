@@ -253,3 +253,106 @@ Nu kan vi styra den gröna rutan runt planen med piltangenterna.
 
 ![Steg 4](bilder/steg4.gif)
 
+## Steg 5: Ormens kropp
+
+Hittills har ormen bara varit en ruta. Men för att göra Snake behöver ormen bestå av **flera** rutor
+i rad, så vi behöver en **lista med positioner** istället för `headX` och `headY`.
+
+### Tricket: lägg till fram, ta bort bak
+
+Vi behöver inte flytta varje del av kroppen. Varje tick gör vi bara två saker:
+
+1. **Lägg till ett nytt huvud** längst fram, ett steg i den aktuella riktningen
+2. **Ta bort sista delen** längst bak.
+
+```
+Före: [H] [K] [K]
+Efter:    [H] [K] [K]  
+```
+
+Ormen är lika lång, men det ser ut som att den kryper framåt.
+Och när den ska växa senare så hoppar vi helt enkelt över att ta bort svansen!
+
+### En position = en Point
+
+Java har en färdig klass för en position med x och y: `java.awt.Point`.
+
+```java
+Point p = new Point(10, 10);
+p.x // 10
+p.y // 10
+```
+
+### Byt ut headX och headY mot en lista
+
+Ta bort fältet `headX` och `headY` och lägg till istället:
+
+```java
+private List<Point> snake = new ArrayList<>();
+```
+
+Importera `java.util.List` och `java.util.ArrayList`.
+
+> **Obs!** Skriv importen för `java.util.List` själv. Det finns även en `java.awt.List`
+> och eftersom vi importerar `java.awt.*` kan IntelliJ välja fel.
+
+### Fyll listan i konstruktorn
+
+Före timern skriv:
+
+```java
+snake.add(new Point(10, 10)); // huvud
+snake.add(new Point(9, 10)); // kropp
+snake.add(new Point(8, 10)); // svans
+```
+
+**Index 0 är alltid huvudet.** Ormen åker åt höger, så kroppen ligger till vänster om huvudet.
+
+## Flytta ormen
+
+Byt ut innehållet i `actionPerformed`:
+
+```java
+@Override
+public void actionPerformed(ActionEvent e) {
+    Point head = snake.get(0);
+    Point newHead = new Point(head.x + dirX, head.y + dirY);
+    
+    snake.add(0, newHead);
+    snake.remove(snake.size() - 1);
+    
+    repaint();
+}
+```
+
+- `snake.get(0)` - Hämtar nuvarande huvud.
+- `new Point(head.x + dirX, head.y + dirY)` - Nya huvudet, ett steg i riktningen.
+- `snake.add(0, newHead)` - Lägger in nya huvudet på **index 0**, längst fram.
+- `snake.remove(snake.size() - 1)` - Tar bort **sista** delen.
+
+### Rita hela ormen
+
+I `paintComponent`, byt ut den gamla `fillRect`-raden mot en loop:
+
+```java
+g.setColor(Color.GREEN);
+for (Point p : snake) {
+    g.fillRect(p.x * CELL_SIZE, p.y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+}
+
+g.setColor(Color.YELLOW);
+Point head = snake.get(0);
+g.fillRect(head.x * CELL_SIZE, p.y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+```
+
+- Loopen ritar **varje** del av ormen i grönt.
+- Sedan ritas huvudet igen i gult. Eftersom det ritas **sist** hamnar det ovanpå.
+
+> **Kom ihåg:** Själva tanken är alltid i rutor, pixlar används bara när vi ritar.
+> Varje `fillRect` behöver `* CELL_SIZE`!
+
+### Resultat
+
+En orm med gult huvud och grön kropp som följer exakt den väg som huvudet tar.
+
+![Steg 5](bilder/steg5.gif)

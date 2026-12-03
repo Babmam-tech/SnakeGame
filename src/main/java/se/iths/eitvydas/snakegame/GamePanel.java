@@ -6,6 +6,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.util.ArrayList;
+import java.util.List;
 
 public class GamePanel extends JPanel implements ActionListener {
 
@@ -13,8 +15,7 @@ public class GamePanel extends JPanel implements ActionListener {
     static final int GRID_WIDTH = 20;
     static final int GRID_HEIGHT = 20;
 
-    private int headX = 10;
-    private int headY = 10;
+    private List<Point> snake = new ArrayList<>();
 
     private Timer timer;
 
@@ -43,6 +44,11 @@ public class GamePanel extends JPanel implements ActionListener {
                 }
             }
         });
+
+        snake.add(new Point(10, 10));
+        snake.add(new Point(9, 10));
+        snake.add(new Point(8, 10));
+
         timer = new Timer(150, this);
         timer.start();
     }
@@ -52,13 +58,22 @@ public class GamePanel extends JPanel implements ActionListener {
         super.paintComponent(g);
 
         g.setColor(Color.GREEN);
-        g.fillRect(headX * CELL_SIZE, headY * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+        for (Point p : snake) {
+            g.fillRect(p.x * CELL_SIZE, p.y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+        }
+        g.setColor(Color.YELLOW);
+        Point head = snake.get(0);
+        g.fillRect(head.x * CELL_SIZE, head.y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        headX += dirX;
-        headY += dirY;
+        Point head = snake.get(0);
+        Point newHead = new Point(head.x + dirX, head.y + dirY);
+
+        snake.add(0, newHead);
+        snake.remove(snake.size() - 1);
+
         repaint();
     }
 }
