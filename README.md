@@ -356,3 +356,193 @@ g.fillRect(head.x * CELL_SIZE, p.y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
 En orm med gult huvud och grön kropp som följer exakt den väg som huvudet tar.
 
 ![Steg 5](bilder/steg5.gif)
+
+### Steg 6: Mat
+
+Maten är precis som huvudet: en position i rutnätet som ritas i en egen färg.
+
+### Fält för maten
+
+```java
+private Point food;
+private Random random = new Random();
+```
+
+Importera `java.util.Random`.
+
+### Placera maten slumpmässigt
+
+```java
+private void placeFood() {
+    int x = random.nextInt(GRID_WIDTH);
+    int y = random.nextInt(GRID_HEIGHT);
+    food = new Point(x, y);
+}
+```
+
+`random.nextInt(n)` Ger ett slumptal från **0 till n - 1**.
+`nextInt(GRID_WIDTH)` Ger alltså 0-19, precis hela spelplanen - slipper off-by-one!
+
+> Vi använder konstanterna istället för att skriva `20`.
+> Då fungerar koden även om man ändrar storleken på planen.
+
+Anropa `placeFood()` i konstruktorn, efter att ormen skapats så det finns mat från början.
+
+### Rita maten
+
+I `paintComponent`, **före** ormen:
+
+```java
+g.setColor(Color.RED);
+g.fillRect(food.x * CELL_SIZE, food.y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+```
+
+Maten ritas före ormen, så att man hamnar ovanpå när ormen åker över maten.
+
+## Steg 7: Äta och växa
+
+Nu ska ormen bli längre när man äter. Helt enkelt:
+**när ormen äter tar vi inte bort svansen.** Då blir den en ruta längre.
+
+I `actionPerformed`, byt ut `snake.remove(...)` med:
+
+```java
+snake.add(0, newHead);
+
+if (newHead.equals(food)) {
+    placeFood();
+} else {
+    snake.remove(snake.size() - 1);
+}
+```
+
+- **Om** nya huvudet hamnar på maten: placera ny mat, och **behåll** svansen.
+- **Annars**: ta bort svansen som vanligt.
+
+> **Se upp: `==` eller `.equals`?**
+> `newHead == food` fungerar **inte**! `==` kollar om det är *samma objekt i minnet*,
+> och `newHead` är ett helt nytt objekt vi just skapat med `new Point(...)`. 
+> Det blir alltid `false`, och ormen åker bara rakt över maten.
+> `.equals` jämför istället **innehållet** (x och y). **Objekt använder `.equals`, tal använder `==`.**
+
+### Resultat
+
+Ormen äter maten, ny mat dyker upp på en random plats, och ormen blir en ruta längre
+
+![Steg 7](bilder/steg6-7.gif)
+
+## Steg 8: Game Over
+
+Just nu kan ormen åka genom väggarna och genom sig själv. Nu ska spelet sluta när det händer!
+
+### Fält för game over
+
+```java
+private boolean gameOver = false;
+```
+
+### Kolla krockar i actionPerformed
+
+Efter att vi räknat ut `newHead`, men **innan** vi flyttar ormen:
+
+```java
+if (newHead.x < 0 || newHead.x >= GRID_WIDTH || newHead.y < 0 || newHead.y >= GRID_HEIGHT) {
+    gameOver = true;
+}
+if (snake.contains(newHead)) {
+    gameOver = true;
+}
+if (gameOver) {
+    timer.stop();
+    repaint();
+    return;
+}
+```
+
+Första if-satsen kollar om huvudet hamnar **utanför spelplanen**. Rutorna går från 0 till 19, så `>=GRID_WIDTH` betyder
+utanför till höger. Andra if-satsen kollar om huvudet krockar med **kroppen**. `contains` letar igenom hela listan åt oss.
+
+`return` gör att resten av metoden inte körs, så ormen flyttas aldrig.
+
+### Rita "Game Over"
+
+Längst ner i `paintComponent`:
+
+```java
+if (gameOver) {
+    g.setColor(Color.WHITE);
+    g.setFont(new Font("Arial", Font.BOLD, 40));
+    g.drawString("Game Over", 140, 250);
+}
+```
+
+Importera `java.awt.Font` (ingår redan om du har `java.awt.*`).
+
+![Steg 8](bilder/steg8.gif)
+
+## Steg 9: Poäng
+
+### Fält för poäng
+
+```java
+private int score = 0f;
+```
+
+### Öka poängen när ormen äter
+
+```java
+if (newHead.equals(food)) {
+    placeFood();
+    score++;
+}
+```
+
+### Rita poängen
+
+I `paintComponent`:
+
+```java
+g.setColor(Color.WHITE);
+g.drawString("Score: " + score, 10, 20);
+```
+
+`10, 20` är pixlar från övre vänstra hörnet. Y måste vara större än 0, annars hamnar texten utanför fönstret!
+
+### Bugg: maten kan hamna i ormen
+
+Vi byter `placeFood()` till en `do-while`:
+
+```java
+private void placeFood() {
+    do {
+        int x = random.nextInt(GRID_WIDTH);
+        int y = random.nextInt(GRID_HEIGHT);
+        food = new Point(x, y);
+    } while (snake.contains(food));
+}
+```
+
+`do-while` körs **alltid minst en gång**, sedan igen så länge maten ligger på ormen.
+
+> Vi måste skapa maten först innan vi kan kolla om den ligger fel, därför `do-while` och inte vanligt `while`.
+
+## Steg 10: Ingen U-sväng
+
+Åker ormen uppåt och man trycker nedåt svänger den rakt in i sig själv och dör.
+
+### Lägg till villkor i keyPressed
+
+```java
+if (e.getKeyCode() == KeyEvent.VK_RIGHT && dirX != -1) { dirX = 1; dirY = 0; }
+else if (e.getKeyCode() == KeyEvent.VK_LEFT && dirX != 1) { dirX = -1; dirY = 0; }
+else if (e.getKeyCode() == KeyEvent.VK_UP && dirY != 1) { dirX = 0; dirY = -1; }
+else if (e.getKeyCode() == KeyEvent.VK_DOWN && dirY != -1) { dirX = 0; dirY = 1; }
+```
+
+`&&` betyder att **båda** måste vara sanna. Höger fungerar bara om vi **inte** redan åker vänster (`dirX != -1`).
+
+> ⚠️Upp/ner ska kolla `dirY`, inte `dirX`! Y-led avgör om man åker upp eller ner
+
+## Färdig spel 🎉
+
+![Färdig spel](bilder/snake.gif)
